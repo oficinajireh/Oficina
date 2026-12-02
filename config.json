@@ -1,8 +1,55 @@
 {
-  "_LEEME": "Sitio SOLO del panel del depósito (sin catálogo público). Pegá en apiUrl la dirección /exec del backend del DEPÓSITO. Lo demás se configura desde el panel.",
+  "_LEEME": "ÚNICO archivo con los datos de este cliente. Editalo y subilo: el resto del sitio se adapta solo (lo aplica scripts/aplicar-cliente.js, que GitHub Actions corre en cada cambio). Nombre visible, colores, banner, teléfonos y textos del catálogo se cambian desde el panel → Configuración.",
 
-  "empresa": "Jireh Depósito",
-  "nombreCorto": "Depósito",
-  "apiUrl": "PEGAR_ACA_LA_URL_EXEC_DEL_BACKEND_DEL_DEPOSITO",
-  "colorTema": "#241536"
+  "empresa": "Jireh Mayorista",
+  "nombreCorto": "Jireh",
+  "descripcion": "Jireh Mayorista: bazar, regalería, juguetes y artículos para el hogar al por mayor. Av. Rivadavia 2555, Once, CABA. Envíos a toda Argentina.",
+
+  "sitioUrl": "https://horus254-svg.github.io/Jireh-Mayorista/",
+  "apiUrl": "https://script.google.com/macros/s/AKfycbw1eY_mXImG503rU0Cqddx1WBuGIOhxaW_SXGoIMsug_CjsSC-HLsb2XzYwrovaGBU/exec",
+  "apiUrlLectura": "https://veek-api.veek254.workers.dev/",
+
+  "whatsapp": "5491140975795",
+  "direccion": "",
+  "direccionComercial": "Av. Rivadavia 2555, Once, CABA",
+  "moneda": "ARS",
+  "pais": "Argentina",
+  "colorTema": "#241536",
+
+  "googleVerificacion": "google1a690aa2baf89ec2.html",
+  "indexNowClave": "70ed2b55d6393a4df64b2353aee053f2",
+
+  "politicaDevoluciones": {
+    "_LEEME": "Genera /devoluciones/ y /arrepentimiento/ (scripts/generar-politicas.js) y sus enlaces en el pie. Plazos en días corridos. compensacion: 'cupon' | 'reemplazo' | 'reintegro'. vigenciaCuponDias: 0 = sin vencimiento. arrepentimiento: botón exigido por ley para ventas online a consumidores.",
+    "activo": true,
+    "aceptaCambios": false,
+    "aceptaDevoluciones": false,
+    "defectos": {
+      "activo": true,
+      "soloPedidosEnviados": true,
+      "plazoDias": 7,
+      "evidencia": "fotos o video",
+      "devolverProducto": false,
+      "compensacion": "cupon",
+      "vigenciaCuponDias": 90
+    },
+    "noCubre": [],
+    "textoAdicional": "",
+    "email": "",
+    "arrepentimiento": true
+  },
+
+  "feedGoogle": {
+    "_LEEME": "Feed de productos para Google Merchant Center (feed-google.xml). activo: false para no generarlo. titulos: 'normalizar' (MAYÚSCULAS → Normal) u 'original'. marcaPorDefecto: solo si los productos son de marca propia. excluirCategorias / excluirCodigos: lo que no puede ir a Google (pirotecnia, armas, etc.). categoriasGoogle: opcional, categoría propia → categoría de Google.",
+    "activo": true,
+    "titulos": "normalizar",
+    "marcaPorDefecto": "",
+    "excluirCategorias": ["PIROTECNIA"],
+    "excluirCodigos": [],
+    "categoriasGoogle": {},
+    "agregarCaracteristicas": true
+  },
+
+  "version": "1.1",
+  "generadoEn": "2026-10-07"
 }
