@@ -18,7 +18,7 @@
   }catch(err){}
 })();
 </script>
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 <link rel="stylesheet" href="estilos/capa-oscura.css">
 <link rel="stylesheet" href="estilos/estilos.css">
 </head>
@@ -382,12 +382,12 @@
       </div>
       <div class="ps-divider"></div>
       <div>
-        <div class="ps-label">Ticket Promedio</div>
+        <div class="ps-label" title="Lo vendido en el mostrador este mes dividido por la cantidad de ventas del mes">Ticket Promedio (mes)</div>
         <div class="ps-value" id="posTicketPromBanner">$0</div>
       </div>
       <div class="ps-divider"></div>
       <div>
-        <div class="ps-label">Total Pedidos</div>
+        <div class="ps-label" title="Cantidad de ventas de mostrador de hoy (sin anuladas)">Ventas hoy (cant.)</div>
         <div class="ps-value" id="posTotalPedBanner">0</div>
       </div>
       <div style="margin-left:auto;">
@@ -541,20 +541,24 @@
       </div>
     </div>
     <div class="card p-3">
-      <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
-        <input type="text" id="buscarPedido" class="form-control" style="max-width:320px" placeholder="Buscar por pedido, cliente, DNI o teléfono..." oninput="filtrarPedidos(); programarBusquedaPedidosAntiguos()">
+      <div class="pedidos-filtros">
+        <input type="text" id="buscarPedido" class="form-control form-control-sm pedidos-buscar" placeholder="Buscar por pedido, cliente, DNI o teléfono..." oninput="filtrarPedidos(); programarBusquedaPedidosAntiguos()">
         <div class="pedidos-fechas" title="Para buscar pedidos de cualquier fecha, también los más viejos">
           <label>Desde <input type="date" class="form-control form-control-sm" id="pedidosDesde" onchange="filtrarPedidos(); programarBusquedaPedidosAntiguos(true)"></label>
           <label>Hasta <input type="date" class="form-control form-control-sm" id="pedidosHasta" onchange="filtrarPedidos(); programarBusquedaPedidosAntiguos(true)"></label>
           <button type="button" class="btn btn-link btn-sm p-0" id="pedidosLimpiarFechas" onclick="limpiarBusquedaPedidos()" style="display:none;">Quitar fechas</button>
         </div>
-        <div class="d-flex gap-2 ms-auto flex-wrap">
-          <select class="form-select form-select-sm" id="filtroPedidoEstado" style="max-width:160px;" onchange="filtrarPedidos()">
+        <div class="pedidos-filtros-selects">
+          <select class="form-select form-select-sm" id="filtroPedidoEstado" onchange="filtrarPedidos()">
             <option value="">Todos los estados</option>
             <option value="NUEVO">Nuevo</option>
             <option value="PREPARANDO">Preparando</option>
             <option value="ENVIADO">Enviado</option>
             <option value="CANCELADO">Cancelado</option>
+          </select>
+          <select class="form-select form-select-sm" id="filtroPedidoVendedor" onchange="filtrarPedidos()" title="Quién cargó el pedido">
+            <option value="">Todos los vendedores</option>
+            <option value="__WEB__">🌐 Web (clientes)</option>
           </select>
         </div>
       </div>
@@ -571,6 +575,7 @@
         <button class="btn btn-outline-secondary btn-sm" id="btnMonedaVistaProductos" data-solo-deposito style="display:none;" onclick="depAlternarMonedaVista()" title="Ver los precios en dólares o en pesos">US$ / $</button>
         <button class="btn btn-outline-secondary btn-sm" onclick="actualizarCatalogoProductosManual()">↻ Actualizar</button>
         <button class="btn btn-outline-primary btn-sm" onclick="abrirOrdenCatalogo()" title="Elegir en qué orden aparecen categorías y productos en la página">↕️ Ordenar catálogo</button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="abrirHistorialProductos()" title="Quién editó stock, nombre o código de los productos, y cuándo">🕘 Historial</button>
         <button class="btn btn-outline-secondary btn-sm" onclick="abrirPapeleraProductos()" title="Productos eliminados — se pueden restaurar">Papelera</button>
         <button class="btn btn-success" onclick="nuevoProducto()">+ Nuevo Producto</button>
       </div>
@@ -751,6 +756,7 @@
           placeholder="Código de barras — Enter para buscar"
           style="max-width:340px; font-size:16px;"
           onkeydown="if(event.key==='Enter'){ event.preventDefault(); buscarProductoParaIngreso(); }">
+        <button type="button" class="btn-camera-scan btn-escanear-movil" onclick="escanearHacia('ipCodigoScan', buscarProductoParaIngreso)" title="Escanear con la cámara del teléfono" aria-label="Escanear con la cámara">📷</button>
         <button class="btn btn-primary" onclick="buscarProductoParaIngreso()">Buscar</button>
         <button class="btn btn-outline-secondary" onclick="generarCodigoIngresoAutomatico()" title="Para productos sin código de barras propio">Generar código</button>
         <span class="text-muted align-self-center" id="ipEstadoBusqueda" style="font-size:13px;"></span>
@@ -1044,7 +1050,11 @@
   <div id="pos" class="seccion">
     <div class="page-header">
       <div><h1>Punto de Venta</h1><div class="sub">Escaneá, buscá o tocá un producto para agregarlo al ticket</div></div>
-      <div class="d-flex gap-2">
+      <div class="d-flex gap-2 align-items-center flex-wrap justify-content-end">
+        <div id="miComisionHoy" class="mi-comision-hoy" style="display:none;" title="Lo que vendiste y cobraste hoy y la comisión que te corresponde">
+          <div class="mch-fila"><span class="mch-label">Mi comisión hoy</span><strong id="mchComision">$0</strong></div>
+          <div class="mch-sub" id="mchDetalle">0 ventas · $0 cobrado</div>
+        </div>
         <button class="btn-shortcuts-help" id="btnMonedaVistaPOS" data-solo-deposito style="display:none;" onclick="depAlternarMonedaVista()" title="Ver los precios en dólares o en pesos">US$ / $</button>
         <button class="btn-shortcuts-help" id="btnActualizarCatalogo" onclick="actualizarCatalogoPOSManual()" title="Volver a pedir el catálogo">↻ Actualizar catálogo</button>
         <button class="btn-shortcuts-help" id="btnShortcutsHelp" onclick="toggleShortcutsHelp()" title="Atajos de teclado (F1)">Atajos</button>
@@ -1114,11 +1124,12 @@
           <!-- 4 botones compactos en fila -->
           <div class="pos-action-bar">
             <button class="pos-action-btn pos-btn-finalize" id="btnFinalizarVenta" onclick="abrirModalFinalizarVenta()">Finalizar <kbd>F2</kbd></button>
-            <button class="pos-action-btn pos-btn-print"   id="btnImprimirTicket" onclick="imprimirTicketThermal()" title="Imprimir" disabled>🖨️</button>
-            <button class="pos-action-btn pos-btn-pedido"  id="btnGenerarPedido"  onclick="abrirModalPedidoAdmin()" title="Pedido">📦</button>
-            <button class="pos-action-btn pos-btn-cotizar" id="btnCotizarPOS" data-solo-deposito style="display:none;" onclick="abrirCotizacionDesdePOS()" title="Cotización (A4)">📝</button>
-            <button class="pos-action-btn pos-btn-traspaso" id="btnTraspasoPOS" data-solo-deposito style="display:none;" onclick="traspasoDesdePOS()" title="Mandar al local (traspaso)">🚚</button>
-            <button class="pos-action-btn pos-btn-clear"   id="btnVaciarTicket"   onclick="vaciarTicketPOS()"       title="Vaciar">🗑️</button>
+            <!-- v2.8.3: cada botón dice qué hace (antes era solo el dibujo) -->
+            <button class="pos-action-btn pos-btn-print pos-btn-con-texto"   id="btnImprimirTicket" onclick="imprimirTicketThermal()" title="Imprimir el ticket sin cobrar (presupuesto)" aria-label="Imprimir el ticket sin cobrar" disabled><span aria-hidden="true">🖨️</span><span class="pos-action-lbl">Imprimir</span></button>
+            <button class="pos-action-btn pos-btn-pedido pos-btn-con-texto"  id="btnGenerarPedido"  onclick="abrirModalPedidoAdmin()" title="Guardar como pedido: no cobra y aparta el stock" aria-label="Guardar como pedido"><span aria-hidden="true">📦</span><span class="pos-action-lbl">Pedido</span></button>
+            <button class="pos-action-btn pos-btn-cotizar pos-btn-con-texto" id="btnCotizarPOS" data-solo-deposito style="display:none;" onclick="abrirCotizacionDesdePOS()" title="Cotización (A4)" aria-label="Cotización"><span aria-hidden="true">📝</span><span class="pos-action-lbl">Cotizar</span></button>
+            <button class="pos-action-btn pos-btn-traspaso pos-btn-con-texto" id="btnTraspasoPOS" data-solo-deposito style="display:none;" onclick="traspasoDesdePOS()" title="Mandar al local (traspaso)" aria-label="Traspaso al local"><span aria-hidden="true">🚚</span><span class="pos-action-lbl">Traspaso</span></button>
+            <button class="pos-action-btn pos-btn-clear pos-btn-con-texto"   id="btnVaciarTicket"   onclick="vaciarTicketPOS()"       title="Vaciar el ticket" aria-label="Vaciar el ticket"><span aria-hidden="true">🗑️</span><span class="pos-action-lbl">Vaciar</span></button>
           </div>
         </div>
       </div>
@@ -1203,6 +1214,7 @@
             <option value="EFECTIVO">Efectivo</option>
             <option value="TRANSFERENCIA">Transferencia</option>
             <option value="TARJETA">Tarjeta</option>
+            <option value="MIXTO">Dividido</option>
           </select>
         </div>
         <div>
@@ -1493,12 +1505,13 @@
 
     <!-- ===== Pestaña VENTAS ===== -->
     <div class="rep-pane active" id="repPane-ventas">
-      <!-- Resumen general fijo (no usa el filtro de fecha, es histórico/del mes) -->
+      <!-- Resumen general fijo (no usa el filtro de fecha: es del mes en curso,
+           salvo "Pedidos recibidos", que es desde el inicio) — v2.8.3 -->
       <div class="card p-3 mb-3">
         <div class="row g-3">
-          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Ventas Totales</h6><h2 id="ventasTotales">$0</h2></div></div>
-          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Total Pedidos</h6><h2 id="totalPedidos">0</h2></div></div>
-          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Ticket Promedio</h6><h2 id="ticketPromedio">$0</h2></div></div>
+          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6>Ventas del mes</h6><h2 id="ventasTotales">$0</h2></div></div>
+          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6 title="Cantidad de pedidos recibidos desde que se usa el sistema">Pedidos recibidos (cant.)</h6><h2 id="totalPedidos">0</h2></div></div>
+          <div class="col-6 col-md-4"><div class="card p-3 metric-card"><h6 title="Ventas del mes (mostrador + pedidos cobrados) dividido por la cantidad de ventas del mes">Ticket promedio del mes</h6><h2 id="ticketPromedio">$0</h2></div></div>
         </div>
       </div>
 
@@ -1905,16 +1918,36 @@
         <div><strong>Admin:</strong> acceso a todo el panel, incluida esta pantalla.</div>
         <div><strong>Vendedor:</strong> Punto de Venta, Pedidos web, Caja (historial, movimientos y cierre) y Clientes.</div>
         <div><strong>Depósito:</strong> Productos, Ingreso de mercadería, Proveedores y Reportes de compras.</div>
+        <div><strong>Vendedor por comisión:</strong> solo el Punto de Venta, sin editar productos. Cobra un % de lo que vende (ver «Comisiones»).</div>
       </div>
     </div>
 
     <div class="card p-3">
       <div class="table-responsive">
         <table class="table table-striped">
-          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
-          <tbody id="tablaUsuarios"><tr><td colspan="5" class="text-center text-muted py-4">Cargando...</td></tr></tbody>
+          <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Comisión</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="tablaUsuarios"><tr><td colspan="6" class="text-center text-muted py-4">Cargando...</td></tr></tbody>
         </table>
       </div>
+    </div>
+
+    <div class="card p-3 mt-3" id="cardComisiones">
+      <h6 style="margin-bottom:4px;">Comisiones de vendedores</h6>
+      <p class="text-muted" style="font-size:12.5px; margin-bottom:12px;">
+        Cuánto cobró cada vendedor con comisión y cuánto le corresponde ganar en el período elegido. Solo cuentan las ventas ya cobradas.
+      </p>
+      <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+        <div><label class="form-label mb-1" style="font-size:12px;">Desde</label><input type="date" class="form-control form-control-sm" id="comDesde"></div>
+        <div><label class="form-label mb-1" style="font-size:12px;">Hasta</label><input type="date" class="form-control form-control-sm" id="comHasta"></div>
+        <button class="btn btn-sm btn-primary" onclick="calcularComisiones()">Calcular</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped mb-1">
+          <thead><tr><th>Vendedor</th><th class="text-end">Ventas cobradas</th><th class="text-end">Total cobrado</th><th class="text-end">Comisión %</th><th class="text-end">Comisión $</th><th class="text-end">A crédito (sin comisión)</th></tr></thead>
+          <tbody id="tablaComisiones"><tr><td colspan="6" class="text-center text-muted py-3">Elegí el período y tocá «Calcular».</td></tr></tbody>
+        </table>
+      </div>
+      <div class="text-muted" id="comisionesPie" style="font-size:12px;"></div>
     </div>
 
     <div class="mt-3"></div>
@@ -1991,9 +2024,10 @@
         <div class="row g-2 mt-2">
           <div class="col-8">
             <label class="form-label">Rol *</label>
-            <select class="form-select" id="umRol">
+            <select class="form-select" id="umRol" onchange="actualizarCampoComision()">
               <option value="admin">Admin — acceso total</option>
               <option value="vendedor">Vendedor — ventas y clientes</option>
+              <option value="comisionista">Vendedor por comisión — solo Punto de Venta</option>
               <option value="deposito">Depósito — productos y stock</option>
             </select>
           </div>
@@ -2003,6 +2037,11 @@
               <span>Activo</span>
             </label>
           </div>
+        </div>
+        <div class="mt-2" id="umComisionWrap" style="display:none;">
+          <label class="form-label">Comisión (% de lo que vende)</label>
+          <input type="number" class="form-control" id="umComision" min="0" max="100" step="0.01" placeholder="Ej: 10">
+          <div class="text-muted" id="umComisionHint" style="font-size:11px;margin-top:3px;"></div>
         </div>
       </div>
       <div class="product-modal-actions">
@@ -2690,10 +2729,115 @@
         </div>
       </div>
 
+      <!-- ===== REPARAR STOCK DE PEDIDOS (admin) ===== -->
+      <div class="card p-3 mb-3" id="cardRepararStockPedidos">
+        <h6 style="margin-bottom:4px;">Corregir el stock de pedidos viejos</h6>
+        <p class="text-muted" style="font-size:13px;margin-bottom:10px;">Busca pedidos <b>Preparando</b> o <b>Enviados</b> cuyo stock nunca se descontó (por ejemplo los que pasaron directo de Nuevo a Enviado antes de la v2.4.5) y resta esa mercadería del stock. Primero se muestra qué haría; no cambia nada hasta que confirmás. Si ya corregiste el stock a mano o con un inventario, poné una fecha para no tocar los pedidos anteriores.</p>
+        <div class="d-flex flex-wrap gap-2 align-items-end">
+          <div><label class="form-label mb-1" style="font-size:12.5px;">Solo pedidos desde (opcional)</label><input type="date" class="form-control form-control-sm" id="repStockDesde"></div>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="btnRepStockRevisar" onclick="repararStockPedidos(false)">Revisar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnRepStockAplicar" style="display:none;" onclick="repararStockPedidos(true)">Aplicar corrección</button>
+        </div>
+        <div id="repStockResultado" class="mt-3" style="font-size:13px;"></div>
+      </div>
     </div>
 
     <!-- ===== PESTAÑA: COBROS — Medios de cobro ===== -->
     <div class="cfg-tab-pane" id="cfgTab-cobros">
+
+      <!-- Pagos online en la página web (v2.7.0) — solo admin -->
+      <div class="card p-3 mt-3" id="cardPagosOnlineWeb" style="display:none;">
+        <h6 style="margin-bottom:6px;">Pagos online en la página web</h6>
+        <p class="text-muted" style="font-size:13px; margin-bottom:10px;">
+          Al confirmar el pedido en tu página, el cliente puede elegir pagar en el momento. Cuando el pago se acredita, el pedido queda <b>cobrado</b> solo (igual que marcarlo a mano). Si no activás ninguno, todo sigue como hasta ahora (se coordina por WhatsApp).
+        </p>
+        <div id="pagosWebEstado" class="config-preview-hint mb-3">Cargando...</div>
+
+        <div class="mb-3">
+          <label class="form-label mb-1" style="font-size:12.5px;">Dirección de tu página web <span class="text-muted" style="font-size:11px;">(adonde vuelve el cliente después de pagar)</span></label>
+          <input type="url" class="form-control form-control-sm" id="cfgPagosWebUrl" placeholder="https://mitienda.com.ar/">
+        </div>
+
+        <div style="border-top:1px solid var(--slate-200); padding-top:10px;">
+          <label class="d-flex align-items-center gap-2 mb-2" style="font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="cfgPagosWebMpActivo"> Mercado Pago <span class="text-muted" style="font-weight:400; font-size:12.5px;">— tarjetas, dinero en cuenta, efectivo en Rapipago / Pago Fácil</span>
+          </label>
+          <label class="form-label mb-1" style="font-size:12.5px;">Access Token de producción <span class="text-muted" style="font-size:11px;">(Mercado Pago Developers → Tus integraciones → tu aplicación → Credenciales de producción)</span></label>
+          <input type="password" class="form-control form-control-sm mb-1" id="cfgPagosWebMpToken" placeholder="APP_USR-... (dejalo vacío para no cambiarlo)" autocomplete="new-password">
+          <div class="text-muted" id="cfgPagosWebMpTokenActual" style="font-size:12px;"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--slate-200); padding-top:10px; margin-top:10px;">
+          <label class="d-flex align-items-center gap-2 mb-2" style="font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="cfgPagosWebUalaActivo"> Ualá Bis <span class="text-muted" style="font-weight:400; font-size:12.5px;">— tarjetas de crédito, débito y prepagas (desde $100)</span>
+          </label>
+          <div class="row g-2 mb-1">
+            <div class="col-12 col-md-4"><label class="form-label mb-1" style="font-size:12.5px;">Usuario (username)</label><input type="text" class="form-control form-control-sm" id="cfgPagosWebUalaUsuario" autocomplete="off"></div>
+            <div class="col-12 col-md-4"><label class="form-label mb-1" style="font-size:12.5px;">Client ID</label><input type="text" class="form-control form-control-sm" id="cfgPagosWebUalaClientId" autocomplete="off"></div>
+            <div class="col-12 col-md-4"><label class="form-label mb-1" style="font-size:12.5px;">Client Secret</label><input type="password" class="form-control form-control-sm" id="cfgPagosWebUalaSecret" placeholder="(sin cambios)" autocomplete="new-password"></div>
+          </div>
+          <label class="d-flex align-items-center gap-2" style="font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="cfgPagosWebUalaPrueba"> Modo prueba (credenciales de test de Ualá; no cobra de verdad)
+          </label>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-danger btn-sm" id="btnPagosWebQuitarMp" onclick="quitarCredencialPagosWeb('mp')" style="display:none;">Quitar Mercado Pago</button>
+            <button class="btn btn-outline-danger btn-sm" id="btnPagosWebQuitarUala" onclick="quitarCredencialPagosWeb('uala')" style="display:none;">Quitar Ualá</button>
+          </div>
+          <button class="btn btn-success btn-sm" id="btnGuardarPagosWeb" onclick="guardarConfigPagosWeb()">Guardar</button>
+        </div>
+        <p class="text-muted" style="font-size:11.5px; margin:10px 0 0;">Las credenciales se guardan en el servidor (propiedades del script), no en la planilla, y se prueban antes de guardarlas. El servidor revisa los pagos pendientes cada 10 minutos.</p>
+      </div>
+
+      <!-- Con qué se cobra con QR (v2.6.0) — solo visible en la app de escritorio -->
+      <div class="card p-3 mt-3" id="cardProveedorCobro" style="display:none;">
+        <h6 style="margin-bottom:6px;">Cobro con QR — ¿con qué cobrar?</h6>
+        <p class="text-muted" style="font-size:13px; margin-bottom:10px;">
+          Elegí qué usa el botón "Transferencia" → "Generar QR" del POS. Las tres opciones conviven: podés cambiar cuando quieras.
+        </p>
+        <div id="cobroProveedorClienteAviso" class="config-preview-hint mb-2" style="display:none;"></div>
+        <div id="cobroProveedorSinNada" class="config-preview-hint mb-2" style="display:none;">Todavía no hay ningún medio configurado. Configurá Mercado Pago o Ualá Bis (más abajo) y vas a poder elegirlo acá.</div>
+        <div id="cobroProveedorOpciones">
+          <label class="d-flex gap-2 mb-2" style="cursor:pointer;">
+            <input type="radio" name="cobroProveedor" value="mp" onchange="cambiarProveedorCobroQR(this.value)">
+            <span><b>Mercado Pago — API actual</b><br><span class="text-muted" style="font-size:12.5px;">La que se usa hasta ahora. QR interoperable: se paga con cualquier billetera o app de banco.</span></span>
+          </label>
+          <label class="d-flex gap-2 mb-2" style="cursor:pointer;">
+            <input type="radio" name="cobroProveedor" value="mp_orders" onchange="cambiarProveedorCobroQR(this.value)">
+            <span><b>Mercado Pago — API nueva (Orders)</b><br><span class="text-muted" style="font-size:12.5px;">Misma cuenta y mismo QR interoperable, con la API que Mercado Pago recomienda de acá en adelante. Si cancelás el cobro, la orden se anula en Mercado Pago.</span></span>
+          </label>
+          <label class="d-flex gap-2 mb-1" style="cursor:pointer;">
+            <input type="radio" name="cobroProveedor" value="uala" onchange="cambiarProveedorCobroQR(this.value)">
+            <span><b>Ualá Bis</b><br><span class="text-muted" style="font-size:12.5px;">Muestra un link de pago como QR: el cliente lo escanea con la cámara y paga con tarjeta (crédito, débito o prepaga). La venta se registra como Tarjeta. Desde $100.</span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Credenciales de Ualá Bis (v2.6.0) — solo visible en la app de escritorio -->
+      <div class="card p-3 mt-3" id="cardUalaBis" style="display:none;">
+        <h6 style="margin-bottom:6px;">Ualá Bis — Credenciales</h6>
+        <p class="text-muted" style="font-size:13px; margin-bottom:10px;">
+          Están en el email de bienvenida de Ualá Bis y en la app/web de Ualá Bis (sección de integraciones / API).
+        </p>
+        <div id="ualaEstadoBox" class="config-preview-hint mb-3">Cargando estado...</div>
+        <div class="row g-2 mb-2">
+          <div class="col-12 col-md-4"><label class="form-label mb-1" style="font-size:12.5px;">Usuario (username)</label><input type="text" class="form-control form-control-sm" id="cfgUalaUsuario" autocomplete="off"></div>
+          <div class="col-12 col-md-4"><label class="form-label mb-1" style="font-size:12.5px;">Client ID</label><input type="text" class="form-control form-control-sm" id="cfgUalaClientId" autocomplete="off"></div>
+          <div class="col-12 col-md-4"><label class="form-label mb-1" style="font-size:12.5px;">Client Secret</label><input type="password" class="form-control form-control-sm" id="cfgUalaSecret" autocomplete="new-password" placeholder="(sin cambios)"></div>
+        </div>
+        <label class="d-flex align-items-center gap-2 mb-2" style="font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="cfgUalaPrueba"> Modo prueba (credenciales de test de Ualá; no cobra de verdad)
+        </label>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+          <button class="btn btn-outline-danger btn-sm" id="btnQuitarUala" onclick="quitarConfigUala()" style="display:none;">Quitar configuración</button>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="probarConfigUalaBtn()">Probar conexión</button>
+            <button class="btn btn-success btn-sm" id="btnGuardarUala" onclick="guardarConfigUalaForm()">Guardar</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Tarjeta Mercado Pago — solo visible en Electron -->
       <div class="card p-3 mt-3" id="cardMercadoPago" style="display:none;">
@@ -3025,6 +3169,8 @@
         <div id="actEstado" style="font-size:13.5px;">Cargando…</div>
         <div id="actProgreso" class="act-barra" style="display:none;"><div></div></div>
         <div id="actNotas" class="act-notas" style="display:none;"></div>
+        <!-- Backend publicado, ya bajado en esta PC: se pega a mano en Apps Script -->
+        <div id="actBackend" class="act-backend" style="display:none;"></div>
         <div class="d-flex flex-wrap gap-2 mt-3">
           <button type="button" class="btn btn-outline-secondary btn-sm" id="btnActRevisar" onclick="revisarActualizacionBtn()">↻ Buscar actualizaciones</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnActInstalar" style="display:none;" onclick="instalarActualizacionBtn()">Reiniciar y actualizar ahora</button>
@@ -3032,6 +3178,9 @@
         <style>
           .act-barra { height:5px; background:var(--slate-100, #eef0f3); border-radius:999px; overflow:hidden; margin-top:10px; }
           .act-barra > div { height:100%; width:0; background:var(--indigo-600, #4f46e5); transition:width .3s; }
+          .act-backend { font-size:13px; border:1px solid var(--amber-200, #fde68a); background:#fffbeb; border-radius:8px; padding:10px 12px; margin-top:10px; }
+          .act-backend ol { margin:6px 0 8px 18px; padding:0; }
+          .act-backend li { margin:2px 0; }
           .act-notas { white-space:pre-line; font-size:12.5px; color:var(--slate-500, #64748b); background:var(--slate-50, #f8fafc); border:1px solid var(--slate-100, #eef0f3); border-radius:8px; padding:8px 10px; margin-top:10px; }
         </style>
       </div>
@@ -3454,6 +3603,36 @@
   </div>
 </div>
 
+<!-- ===== MODAL HISTORIAL DE CAMBIOS DE PRODUCTOS (v2.5.1) ===== -->
+<div class="product-modal-backdrop" id="historialProductosModalBackdrop" style="z-index:270;"><!-- arriba del modal de producto, desde donde también se abre -->
+  <div class="product-modal" style="width:min(860px, 96vw);">
+    <div class="product-modal-header">
+      <h6 id="historialProductosTitulo">Historial de cambios de productos</h6>
+      <button onclick="cerrarHistorialProductos()">✕</button>
+    </div>
+    <div class="product-modal-body">
+      <div class="d-flex flex-wrap gap-2 mb-2 align-items-end">
+        <div>
+          <label class="form-label mb-0" style="font-size:11.5px;">Desde</label>
+          <input type="date" class="form-control form-control-sm" id="historialDesde">
+        </div>
+        <div>
+          <label class="form-label mb-0" style="font-size:11.5px;">Hasta</label>
+          <input type="date" class="form-control form-control-sm" id="historialHasta">
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="cargarHistorialProductos()">Buscar</button>
+      </div>
+      <input type="text" class="form-control form-control-sm mb-2" id="historialBuscar" placeholder="Filtrar por producto, código, usuario o referencia..." oninput="renderHistorialProductos()" autocomplete="off">
+      <div id="historialProductosResumen" style="font-size:11.5px; color:var(--slate-500); margin-bottom:6px;"></div>
+      <div id="historialProductosLista" style="max-height:56vh; overflow-y:auto;"></div>
+    </div>
+    <div class="product-modal-actions">
+      <button class="btn btn-outline-secondary" id="btnHistorialVerTodos" style="display:none; margin-right:auto;" onclick="abrirHistorialProductos()">Ver todos los productos</button>
+      <button class="btn btn-outline-secondary" onclick="cerrarHistorialProductos()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="product-modal-backdrop" id="papeleraProductosModalBackdrop">
   <div class="product-modal" style="width:min(640px, 94vw);">
     <div class="product-modal-header">
@@ -3516,8 +3695,9 @@
 <!-- ===== MODAL QR MERCADO PAGO ===== -->
 <div class="receipt-backdrop" id="mpQrBackdrop">
   <div class="receipt-modal" style="max-width:360px;">
-    <h4 style="margin-bottom:4px;">Cobrar con Mercado Pago</h4>
+    <h4 style="margin-bottom:4px;" id="mpQrTitulo">Cobrar con Mercado Pago</h4>
     <div class="text-muted" style="font-size:13px; margin-bottom:14px;" id="mpQrMontoLabel">$0</div>
+    <div class="text-muted" id="mpQrAyuda" style="font-size:12.5px; margin:-8px 0 12px; display:none;"></div>
     <div id="mpQrEsperando">
       <img id="mpQrImagen" src="" alt="QR de cobro" style="width:240px; height:240px; display:block; margin:0 auto 14px; border-radius:12px; border:1px solid var(--slate-200);">
       <div class="d-flex align-items-center justify-content-center gap-2" style="font-size:13.5px; color:var(--slate-500);">
@@ -3570,7 +3750,10 @@
       <div class="row g-2">
         <div class="col-6">
           <label class="form-label">Código <span class="text-muted" style="font-size:11px;">(opcional)</span></label>
-          <input type="text" class="form-control" id="pmCodigo" placeholder="Se genera automático si lo dejás vacío" onchange="avisarCodigoDuplicadoFormulario()">
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control" id="pmCodigo" placeholder="Se genera automático si lo dejás vacío" onchange="avisarCodigoDuplicadoFormulario()">
+            <button type="button" class="btn-camera-scan btn-escanear-movil" onclick="escanearHacia('pmCodigo')" title="Escanear con la cámara del teléfono" aria-label="Escanear con la cámara">📷</button>
+          </div>
         </div>
         <div class="col-6">
           <label class="form-label">Categoría</label>
@@ -3666,7 +3849,10 @@
         <div id="pmCajaWrap" class="row g-2 mt-1" style="display:none;">
           <div class="col-12">
             <label class="form-label">Código de barras de la caja</label>
-            <input type="text" class="form-control form-control-sm" id="pmCodigoCaja" placeholder="Distinto del código del producto suelto" onchange="avisarCodigoDuplicadoFormulario()">
+            <div class="d-flex gap-2">
+              <input type="text" class="form-control form-control-sm" id="pmCodigoCaja" placeholder="Distinto del código del producto suelto" onchange="avisarCodigoDuplicadoFormulario()">
+              <button type="button" class="btn-camera-scan btn-escanear-movil" onclick="escanearHacia('pmCodigoCaja')" title="Escanear con la cámara del teléfono" aria-label="Escanear con la cámara">📷</button>
+            </div>
           </div>
           <div class="col-6">
             <label class="form-label">Unidades por caja</label>
@@ -3681,6 +3867,40 @@
           </div>
         </div>
       </div>
+
+      <!-- Descripción y características: se muestran en el catálogo web y en
+           las páginas para buscadores (Google, Bing). Todo opcional. -->
+      <details class="pm-ficha mt-3" id="pmFichaWrap">
+        <summary>Descripción y características <span class="text-muted" style="font-size:11px; font-weight:400;">(catálogo web y buscadores)</span></summary>
+        <div class="pm-ficha-body">
+          <label class="form-label" for="pmDescripcion">Descripción</label>
+          <textarea class="form-control" id="pmDescripcion" rows="4" maxlength="5000" placeholder="Ej: Termo de acero inoxidable con doble pared. Mantiene el agua caliente hasta 12 horas. Ideal para mate." oninput="actualizarContadorDescripcion()"></textarea>
+          <div class="form-text" style="font-size:11px;"><span id="pmDescripcionContador">0</span> caracteres. Escribí 2 o 3 frases propias (qué es, para qué sirve, qué lo diferencia), no solo el nombre repetido.</div>
+          <div class="row g-2 mt-1">
+            <div class="col-6">
+              <label class="form-label" for="pmMarca">Marca</label>
+              <input type="text" class="form-control form-control-sm" id="pmMarca" maxlength="120" placeholder="Ej: Lumilagro">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="pmMaterial">Material</label>
+              <input type="text" class="form-control form-control-sm" id="pmMaterial" maxlength="120" placeholder="Ej: Acero inoxidable">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="pmMedidas">Medidas</label>
+              <input type="text" class="form-control form-control-sm" id="pmMedidas" maxlength="120" placeholder="Ej: 30 x 8 cm">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="pmContenido">Contenido / capacidad</label>
+              <input type="text" class="form-control form-control-sm" id="pmContenido" maxlength="120" placeholder="Ej: 1 litro · set de 6">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="pmEdad">Edad recomendada</label>
+              <input type="text" class="form-control form-control-sm" id="pmEdad" maxlength="120" placeholder="Ej: +3 años">
+            </div>
+          </div>
+          <div class="form-text" style="font-size:11px;">Los campos vacíos no se muestran. Los colores salen de la foto principal y de la galería.</div>
+        </div>
+      </details>
 
       <div class="pm-switches mt-3">
         <label class="pm-switch">
@@ -3699,6 +3919,7 @@
     </div>
 
     <div class="product-modal-actions">
+      <button class="btn btn-outline-secondary" id="btnHistorialProducto" style="display:none; margin-right:auto;" onclick="abrirHistorialProductos(document.getElementById('pmCodigoOriginal').value, document.getElementById('pmNombre').value)" title="Cambios de stock, nombre y código de este producto">🕘 Historial</button>
       <button class="btn btn-outline-secondary" onclick="cerrarModalProducto()">Cancelar</button>
       <button class="btn btn-success" id="btnGuardarProducto" onclick="guardarProductoForm()">Guardar Producto</button>
     </div>
@@ -3816,7 +4037,7 @@
 
       <div class="config-preview-hint mb-3">
         <span class="ic">ℹ️</span>
-        Esto crea un pedido (queda en la sección Pedidos) — no es una venta y no descuenta stock. El ticket actual del POS se usa como detalle del pedido.
+        Esto crea un pedido (queda en la sección Pedidos) — no es una venta (no entra en la caja), pero aparta el stock de esos productos hasta que se entregue o se cancele. El ticket actual del POS se usa como detalle del pedido.
       </div>
 
       <!-- Selector de cliente existente -->
@@ -4010,9 +4231,32 @@
                 <select class="form-select form-select-sm" id="etqDecimales"><option value="0">Sin decimales</option><option value="2">Con centavos</option></select></div>
             </div>
             <div class="etq-checks mt-2">
-              <label><input type="checkbox" id="etqPrecioResaltado"> Precio resaltado (fondo negro, letra blanca)</label>
+              <label><input type="checkbox" id="etqPrecioResaltado"> Precio resaltado (con fondo propio)</label>
               <label><input type="checkbox" id="etqNegrita" checked> Nombre en negrita</label>
             </div>
+          </div>
+
+          <div class="etq-grupo">
+            <div class="etq-grupo-tit">Colores</div>
+            <div class="etq-colores-rapidos" id="etqColoresRapidos">
+              <button type="button" data-fondo="#ffffff" data-letra="#000000" data-precio="#000000" title="Blanco y negro"><span style="background:#ffffff;color:#000000">$</span></button>
+              <button type="button" data-fondo="#fff200" data-letra="#000000" data-precio="#000000" title="Amarillo oferta"><span style="background:#fff200;color:#000000">$</span></button>
+              <button type="button" data-fondo="#ffffff" data-letra="#000000" data-precio="#d4141c" title="Precio en rojo"><span style="background:#ffffff;color:#d4141c">$</span></button>
+              <button type="button" data-fondo="#d4141c" data-letra="#ffffff" data-precio="#ffffff" title="Rojo liquidación"><span style="background:#d4141c;color:#ffffff">$</span></button>
+              <button type="button" data-fondo="#0b5ed7" data-letra="#ffffff" data-precio="#ffffff" title="Azul"><span style="background:#0b5ed7;color:#ffffff">$</span></button>
+              <button type="button" data-fondo="#16a34a" data-letra="#ffffff" data-precio="#ffffff" title="Verde"><span style="background:#16a34a;color:#ffffff">$</span></button>
+              <button type="button" data-fondo="#111111" data-letra="#ffffff" data-precio="#fff200" title="Negro y amarillo"><span style="background:#111111;color:#fff200">$</span></button>
+            </div>
+            <div class="row g-2 mt-1">
+              <div class="col-4"><label class="form-label">Fondo</label><input type="color" class="form-control form-control-sm form-control-color w-100" id="etqColorFondo" value="#ffffff"></div>
+              <div class="col-4"><label class="form-label">Letras</label><input type="color" class="form-control form-control-sm form-control-color w-100" id="etqColorLetra" value="#000000"></div>
+              <div class="col-4"><label class="form-label">Precio</label><input type="color" class="form-control form-control-sm form-control-color w-100" id="etqColorPrecio" value="#000000"></div>
+            </div>
+            <div class="row g-2 mt-1" id="etqColoresResaltado">
+              <div class="col-6"><label class="form-label">Fondo del precio resaltado</label><input type="color" class="form-control form-control-sm form-control-color w-100" id="etqColorResFondo" value="#000000"></div>
+              <div class="col-6"><label class="form-label">Letra del precio resaltado</label><input type="color" class="form-control form-control-sm form-control-color w-100" id="etqColorResLetra" value="#ffffff"></div>
+            </div>
+            <div class="text-muted mt-1" style="font-size:11px;">El código de barras se imprime siempre negro sobre blanco para que el lector lo pueda leer.</div>
           </div>
 
           <button type="button" class="btn btn-link btn-sm p-0" onclick="restablecerConfigEtiquetas()">Volver a la configuración de fábrica</button>
@@ -4544,7 +4788,22 @@
           <button class="pay-method-btn"        data-val="TRANSFERENCIA" onclick="mfvElegirPago(this,'TRANSFERENCIA')">Transfer.</button>
           <button class="pay-method-btn"        data-val="TARJETA"       onclick="mfvElegirPago(this,'TARJETA')">       Tarjeta</button>
           <button class="pay-method-btn"        data-val="DOLARES" data-solo-deposito style="display:none;" onclick="mfvElegirPago(this,'DOLARES')">Dólares</button>
+          <button class="pay-method-btn"        data-val="MIXTO" title="Parte en efectivo, parte con transferencia o tarjeta" onclick="mfvElegirPago(this,'MIXTO')">Dividir</button>
         </div>
+      </div>
+
+      <!-- Pago dividido (v2.8.3): cuánto entra por cada forma de pago -->
+      <div id="mfvMixtoWrap" style="display:none;">
+        <div class="mfv-label">¿Cuánto paga con cada una?</div>
+        <div class="mfv-mixto-grid">
+          <label for="mfvMixtoEfectivo">Efectivo</label>
+          <input type="number" id="mfvMixtoEfectivo" class="recibido-input" min="0" placeholder="0" oninput="mfvActualizarMixto(this)" onfocus="mfvProponerRestoMixto(this)">
+          <label for="mfvMixtoTransferencia">Transferencia</label>
+          <input type="number" id="mfvMixtoTransferencia" class="recibido-input" min="0" placeholder="0" oninput="mfvActualizarMixto(this)" onfocus="mfvProponerRestoMixto(this)">
+          <label for="mfvMixtoTarjeta">Tarjeta</label>
+          <input type="number" id="mfvMixtoTarjeta" class="recibido-input" min="0" placeholder="0" oninput="mfvActualizarMixto(this)" onfocus="mfvProponerRestoMixto(this)">
+        </div>
+        <div id="mfvMixtoResto" class="mfv-mixto-resto">Falta asignar: —</div>
       </div>
 
       <!-- Depósito: cobro en dólares (si no alcanza, el resto en pesos; si sobra, vuelto en pesos) -->
@@ -4725,7 +4984,7 @@
 <script src="temporadas.js"></script>
 <script src="informe-errores.js"></script>
 <script src="veek-auth.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js?v=2.8.3"></script>
 <script src="deposito.js"></script>
 <script src="deposito-docs.js"></script>
 <script src="deposito-ficha.js"></script>

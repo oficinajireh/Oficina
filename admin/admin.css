@@ -482,8 +482,17 @@ html,body{
   border-color:var(--blue-500);
   box-shadow:0 0 0 3px rgba(37,99,235,.12);
 }
+/* Desplegables: lugar para la flecha (si no, el texto se metía debajo:
+   "Todos los estados⌄") y texto largo cortado con "…" */
+.form-select{ padding-right:34px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; background-position:right 12px center; }
+/* Versión compacta (-sm): la regla de arriba la pisaba y los filtros
+   quedaban del mismo alto que un campo normal */
+.form-control-sm, .form-select-sm{ padding:6px 10px; font-size:13.5px; border-radius:8px; min-height:34px; }
+.form-select-sm{ padding-right:30px; background-position:right 9px center; }
+input[type="date"].form-control-sm{ padding-top:5px; padding-bottom:5px; }
 
 .btn{ border-radius:10px; font-weight:600; font-size:14.5px; padding:10px 18px; transition:.15s; border:none; }
+.btn-sm{ font-size:13.5px; padding:6px 12px; border-radius:8px; }
 .btn-primary{ background:var(--navy-900); border:none; }
 .btn-primary:hover{ background:var(--navy-800); }
 .btn-success{ background:var(--green-500); border:none; }
@@ -810,6 +819,9 @@ body.en-pos #pos .page-header{ margin-bottom:14px; }
 }
 .btn-camera-scan:hover{ border-color:var(--navy-900); background:var(--slate-50); }
 .btn-camera-scan.active{ background:var(--green-500); border-color:var(--green-500); color:#fff; }
+/* Botón 📷 dentro de formularios: solo se muestra en celulares/tablets (body.es-movil) */
+.btn-escanear-movil{ display:none; }
+body.es-movil .btn-escanear-movil{ display:flex; }
 
 /* Categories */
 .pos-categories{
@@ -1178,10 +1190,12 @@ tr.fila-arrastrable{ cursor:default; }
   font-size:13px; color:var(--navy-900);
   width:68px; text-align:right; flex-shrink:0;
 }
+/* v2.8.3: más grande y fácil de tocar (antes 22 px con letra de 12) */
 .ticket-row .ti-remove{
-  width:22px; height:22px; border-radius:5px; border:none;
+  width:34px; height:34px; border-radius:8px; border:none;
   background:none; color:var(--slate-400); cursor:pointer;
-  font-size:12px; flex-shrink:0; touch-action:manipulation;
+  font-size:16px; line-height:1; flex-shrink:0; touch-action:manipulation;
+  display:inline-flex; align-items:center; justify-content:center;
 }
 .ticket-row .ti-remove:hover{ color:var(--red-500); background:var(--red-50); }
 
@@ -1276,7 +1290,8 @@ tr.fila-arrastrable{ cursor:default; }
   cursor:pointer; transition:.15s; touch-action:manipulation;
 }
 .discount-mode-btn:hover{ border-color:var(--slate-300); }
-.discount-mode-btn.active[data-modo="DESCUENTO"]{ background:var(--red-500); border-color:var(--red-500); color:#fff; }
+/* v2.8.3: elegir "Descuento" no es una acción peligrosa: azul oscuro, no rojo */
+.discount-mode-btn.active[data-modo="DESCUENTO"]{ background:var(--navy-900); border-color:var(--navy-900); color:#fff; }
 .discount-mode-btn.active[data-modo="RECARGO"]{ background:var(--green-600); border-color:var(--green-600); color:#fff; }
 .discount-mode-btn.active[data-modo="NO"]{ background:var(--green-600); border-color:var(--green-600); color:#fff; }
 .discount-mode-btn.active[data-modo="SI"]{ background:var(--navy-900); border-color:var(--navy-900); color:#fff; }
@@ -1339,7 +1354,7 @@ tr.fila-arrastrable{ cursor:default; }
 
 .scan-modal-backdrop{
   position:fixed; inset:0; background:rgba(7,13,31,.72);
-  display:none; align-items:center; justify-content:center; z-index:200;
+  display:none; align-items:center; justify-content:center; z-index:1300; /* por encima de cualquier ventana (producto, ingreso...) */
 }
 .scan-modal-backdrop.show{ display:flex; }
 
@@ -2690,9 +2705,21 @@ a[data-target="pedidos"]{ position:relative; }
 @media (prefers-reduced-motion: reduce){ .btn-actualizando .giro{ animation:none; } }
 
 /* Pedidos: búsqueda en pedidos anteriores */
-.pedidos-fechas{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12.5px; color:var(--slate-500); }
+/* Barra de filtros de Pedidos: búsqueda que se estira, fechas y desplegables
+   en grupos que bajan ENTEROS de línea (antes cada desplegable quedaba en
+   su propio renglón en pantallas de ~1000 px de ancho) */
+.pedidos-filtros{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:1rem; }
+.pedidos-filtros .pedidos-buscar{ flex:1 1 240px; min-width:200px; max-width:420px; }
+.pedidos-filtros-selects{ display:flex; gap:8px; flex:0 1 auto; margin-left:auto; }
+.pedidos-filtros-selects .form-select{ width:auto; min-width:140px; max-width:200px; }
+@media (max-width:640px){
+  .pedidos-filtros .pedidos-buscar{ max-width:none; flex-basis:100%; }
+  .pedidos-filtros-selects{ margin-left:0; flex:1 1 100%; }
+  .pedidos-filtros-selects .form-select{ flex:1 1 0; max-width:none; min-width:0; }
+}
+.pedidos-fechas{ display:flex; flex-wrap:nowrap; align-items:center; gap:8px; font-size:12.5px; color:var(--slate-500); }
 .pedidos-fechas label{ display:flex; align-items:center; gap:5px; margin:0; }
-.pedidos-fechas input{ width:auto; }
+.pedidos-fechas input{ width:auto; max-width:150px; }
 .pedidos-busqueda-antiguos{ font-size:13px; margin:-6px 0 10px; min-height:0; }
 .pedidos-busqueda-antiguos:empty{ display:none; }
 .pedido-antiguo-badge{ display:inline-block; font-size:11px; font-weight:600; color:var(--slate-600,#475569); background:var(--slate-100); border:1px solid var(--slate-200); border-radius:999px; padding:1px 8px; vertical-align:middle; }
@@ -2734,11 +2761,18 @@ a[data-target="pedidos"]{ position:relative; }
 .etq > *{ max-width:100%; flex-shrink:0; }
 .etq-negocio{ font-weight:700; text-transform:uppercase; letter-spacing:.04em; line-height:1.1; }
 .etq-nombre{ line-height:1.18; padding-top:0.05em; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
-.etq-chico{ line-height:1.15; color:#222; }
-.etq-codigo{ letter-spacing:.06em; color:#333; }
+.etq-chico{ line-height:1.15; color:var(--etq-letra-sec, #222); }
+.etq-codigo{ letter-spacing:.06em; color:var(--etq-letra-sec, #333); }
 .etq-extra{ font-weight:800; text-transform:uppercase; line-height:1.1; }
 .etq-precio{ font-weight:800; line-height:1; white-space:nowrap; letter-spacing:-.01em; }
 .etq-precio.resaltado{ background:#000; color:#fff; padding:0.4mm 1.6mm; border-radius:1mm; }
+/* Colores de la etiqueta (Generar Etiquetas → Colores) */
+.etq-colores-rapidos{ display:flex; flex-wrap:wrap; gap:6px; }
+.etq-colores-rapidos button{ border:1px solid var(--slate-300,#cbd5e1); border-radius:8px; padding:2px; background:#fff; cursor:pointer; line-height:0; }
+.etq-colores-rapidos button:hover{ border-color:var(--slate-500,#64748b); }
+.etq-colores-rapidos span{ display:inline-flex; align-items:center; justify-content:center; width:26px; height:20px; border-radius:5px; font:800 13px/1 Arial, sans-serif; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+.etq-opciones input[type=color]{ height:31px; padding:2px; cursor:pointer; }
+.etq-opciones input[type=color]:disabled{ opacity:.4; cursor:not-allowed; }
 /* El código de barras es lo que cede lugar si el texto ocupa más */
 /* El alto del código lo maneja _ajustarEtiquetas (mínimo 5 mm, para que se pueda leer): el flex no lo achica */
 .etq-barras{ width:100%; display:block; flex-shrink:0 !important; min-height:0; }
@@ -2747,7 +2781,7 @@ a[data-target="pedidos"]{ position:relative; }
 .etq-rollo .etq{ page-break-after:always; break-after:page; border-radius:0; }
 .etq-rollo .etq:last-child{ page-break-after:auto; break-after:auto; }
 @media print{
-  .etq-precio.resaltado{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .etq, .etq-precio.resaltado{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 }
 
 /* ===== Tema de temporada (Configuración → Catálogo web) ===== */
@@ -2767,3 +2801,89 @@ a[data-target="pedidos"]{ position:relative; }
 .temp-estado.programado{ background:color-mix(in srgb, var(--blue-500) 12%, #fff); color:var(--blue-500); }
 .temp-estado.vencido, .temp-estado.error{ background:#fef2f2; color:#b91c1c; }
 .sidebar-temporada{ margin-left:6px; font-size:16px; }
+
+/* Vendedor por comisión: cartelito "Mi comisión hoy" en el encabezado del POS */
+.mi-comision-hoy{
+  background:var(--card-bg, #fff);
+  border:1.5px solid #25d366;
+  border-radius:12px;
+  padding:6px 14px;
+  line-height:1.2;
+  text-align:right;
+  min-width:150px;
+}
+.mi-comision-hoy .mch-fila{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.mi-comision-hoy .mch-label{ font-size:12px; color:#6b7280; font-weight:600; }
+.mi-comision-hoy strong{ font-size:20px; color:#15803d; }
+.mi-comision-hoy .mch-sub{ font-size:11px; color:#6b7280; margin-top:2px; }
+
+/* Pedidos: quién los hizo, a simple vista */
+.pedido-vendedor-chip{
+  display:inline-block;
+  margin-left:6px;
+  padding:1px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.5;
+  background:#e0f2fe;
+  color:#075985;
+  border:1px solid #bae6fd;
+  vertical-align:middle;
+  white-space:nowrap;
+  font-family:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing:0;
+}
+.pedido-vendedor-chip.es-web{
+  background:#f1f5f9;
+  color:#64748b;
+  border-color:#e2e8f0;
+  font-weight:600;
+}
+
+/* Producto: descripción y características (catálogo web) */
+.pm-ficha{ border:1px solid var(--slate-200); border-radius:10px; background:#fff; }
+.pm-ficha > summary{ cursor:pointer; padding:10px 12px; font-weight:600; font-size:14px; }
+.pm-ficha[open] > summary{ border-bottom:1px solid var(--slate-200); }
+.pm-ficha-body{ padding:10px 12px 12px; }
+.pm-ficha-body .form-label{ font-size:12.5px; margin-bottom:2px; }
+
+/* Botones del encabezado de cada sección: nunca en dos renglones ("↻ / Actualizar") */
+.page-header .btn{ white-space:nowrap; }
+/* El grupo de acciones no se achica (si no entra, baja ENTERO debajo del
+   título); solo se parte en renglones si no entra ni en una línea sola */
+.page-header > div:last-child{ flex-wrap:wrap; flex-shrink:0; max-width:100%; }
+.page-header .form-control, .page-header .form-select{ width:auto; }
+
+/* Pago online desde la página web (v2.7.0) */
+.pedido-pago-online { display:inline-block; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; }
+.pedido-pago-online.pagado { background:#dcfce7; color:#166534; }
+.pedido-pago-online.pendiente { background:#fef3c7; color:#92400e; }
+
+/* ===================== v2.8.3 ===================== */
+/* Botones del ticket con texto debajo del dibujo */
+.pos-action-btn.pos-btn-con-texto{
+  flex-direction:column; gap:1px; width:auto; min-width:54px;
+  padding:6px 7px; line-height:1.05;
+}
+.pos-action-btn .pos-action-lbl{ font-size:10px; font-weight:700; letter-spacing:.01em; }
+
+/* Pago dividido */
+.mfv-mixto-grid{
+  display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center;
+}
+.mfv-mixto-grid label{ font-size:13px; font-weight:600; color:var(--slate-600); margin:0; }
+.mfv-mixto-resto{ margin-top:8px; font-size:13px; font-weight:700; color:var(--orange-600, #c2410c); }
+.mfv-mixto-resto.ok{ color:var(--green-600, #16a34a); }
+.mfv-mixto-resto.error{ color:var(--red-500, #ef4444); }
+
+/* Marca del negocio en el menú lateral */
+.sidebar-brand-logo-img{ width:100%; height:100%; object-fit:contain; border-radius:inherit; background:#fff; }
+.sidebar-brand-texto{ display:flex; flex-direction:column; min-width:0; }
+.sidebar-brand-negocio{ font-weight:700; font-size:14px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.sidebar-brand .label{ min-width:0; }
+#sidebarLabelTexto{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
+.sidebar-brand .mark.con-logo{ background:#fff; padding:3px; overflow:hidden; }
+/* v2.8.3: con "Dividir" son 4 (o 5 en depósito) — todos en una fila */
+#mfvPayMethods{ grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); }
